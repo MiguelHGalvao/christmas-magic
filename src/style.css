@@ -13,3 +13,5 @@ input { accent-color: #f2cc77; flex: 1; min-width: 30px; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 noscript { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; text-align: center; }
 @media (max-width: 420px) { .controls { gap: 4px; padding: 5px 8px; } }
+
+button[hidden] { display: none; }

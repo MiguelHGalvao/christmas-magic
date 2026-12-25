@@ -37,4 +37,21 @@ npm test
 
 Destino: `feliznatal.miguelgalvao.com.br`.
 
-Este é um site estático: use Cloudflare Pages, GitHub Pages ou outro host estático, apontando para a raiz do repositório. Não há etapa de build. Configure o subdomínio pelo painel do provedor, verifique o TLS e teste a página real antes de divulgar o endereço. Nenhum domínio é configurado automaticamente pelo código.
+O site é estático e não exige dependências de produção. O build copia somente os arquivos necessários, evitando publicar os testes e a documentação.
+
+```sh
+npm run build
+npm run preview
+```
+
+Configuração de homologação no Cloudflare Pages:
+
+- Repositório: `MiguelHGalvao/christmas-magic`
+- Branch: `main`
+- Preset: nenhum (site estático)
+- Comando de build: `npm run build`
+- Diretório de saída: `dist`
+- Diretório raiz: a raiz do repositório
+- Runtime de build: Node.js 20 ou superior
+
+Primeiro confira a URL de preview atribuída pelo provedor. Vincule o subdomínio e verifique HTTPS somente após a aprovação visual e funcional. Nenhum domínio é configurado automaticamente pelo código.

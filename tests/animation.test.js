@@ -32,3 +32,16 @@ test('zoom preserva a continuidade e centraliza a estrela',()=>{
   }
   assert.deepEqual(starCamera(0,radius),{scale:1,offsetY:0});
 });
+
+test('a caneta encosta no primeiro traço e levanta entre os traços',async()=>{
+  const {penState}=await import('../src/animation.js');
+  assert.equal(penState(0).touching,false);
+  assert.deepEqual(penState(.45).tip,[0,-207]);
+  assert.equal(penState(.45).touching,true);
+  assert.equal(penState(6.55).touching,false);
+  assert.equal(penState(6.65).touching,true);
+  assert.equal(penState(9.8).touching,false);
+  for(let t=0; t<=10; t+=.02){
+    assert.ok(penState(t).tip.every(Number.isFinite));
+  }
+});
