@@ -15,3 +15,7 @@ noscript { position: absolute; inset: 0; display: grid; place-items: center; pad
 @media (max-width: 420px) { .controls { gap: 4px; padding: 5px 8px; } }
 
 button[hidden] { display: none; }
+
+.loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #e9d7a6; font-family: Georgia, serif; font-size: 18px; pointer-events: none; }
+.loading[hidden] { display: none; }
+button:disabled, input:disabled { opacity: .4; cursor: default; }

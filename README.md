@@ -4,13 +4,13 @@ Um curta natalino procedural para navegador: uma mão desenha a árvore, os pisc
 
 ## Executar localmente
 
-Requisito: Python 3 (apenas para servir os arquivos estáticos). Alternativamente use qualquer servidor HTTP estático.
+Requisitos para desenvolvimento: Node.js 20+ (build) e Python 3 (servidor estático). Alternativamente use qualquer servidor HTTP estático.
 
 ```sh
-python3 -m http.server 8000
+npm run dev
 ```
 
-Abra http://localhost:8000. Nenhuma instalação de dependências ou backend; nenhum conteúdo externo é solicitado em execução.
+Abra http://localhost:8000. Nenhuma dependência de produção ou backend; os quatro elementos fotográficos gerados por IA são servidos do próprio site em WebP. A trajetória da caneta e todos os movimentos são calculados por Canvas 2D; a geometria é medida a partir do canal alfa da árvore e da ponta da caneta. Se uma imagem estiver indisponível, a cena usa o desenho procedural original.
 
 ## Animação
 
@@ -23,7 +23,7 @@ Abra http://localhost:8000. Nenhuma instalação de dependências ou backend; ne
 | 25–33 s | Fogos de artifício |
 | 33–39 s | Feliz Natal! e encerramento |
 
-O Canvas 2D usa tempo absoluto com geometria e partículas determinísticas, suporte a telas móveis, controles de pausa, progresso, reinício e preferência de movimento reduzido. A animação é silenciosa. A mão é estilizada; não é uma fotografia.
+O Canvas 2D usa tempo absoluto com geometria e partículas determinísticas, suporte a telas móveis, controles de pausa, progresso, reinício e preferência de movimento reduzido. A animação é silenciosa. A mão e a árvore usam imagens de aparência fotográfica geradas por IA, animadas em camadas; não são gravações reais.
 
 ## Testes
 
@@ -33,7 +33,7 @@ Com Node.js 20+:
 npm test
 ```
 
-## Publicação planejada
+## Publicação
 
 Destino: `feliznatal.miguelgalvao.com.br`.
 
@@ -54,4 +54,4 @@ Configuração de homologação no Cloudflare Pages:
 - Diretório raiz: a raiz do repositório
 - Runtime de build: Node.js 20 ou superior
 
-Primeiro confira a URL de preview atribuída pelo provedor. Vincule o subdomínio e verifique HTTPS somente após a aprovação visual e funcional. Nenhum domínio é configurado automaticamente pelo código.
+Ao atualizar a branch main, confira o deploy e o HTTPS do domínio configurado no provedor. Nenhum domínio é configurado automaticamente pelo código.
