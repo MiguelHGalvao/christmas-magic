@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DURATION, TIMELINE, clamp, mix, ease, segment, starCamera, rng, pathLength, partialPath } from '../src/animation.js';
+test('linha do tempo crescente e completa',()=>{
+  const values=Object.values(TIMELINE);
+  assert.equal(values[0],0);assert.equal(values.at(-1),DURATION);
+  assert.ok(values.every((v,i)=>i===0||v>values[i-1]));
+});
+test('interpolação limitada e contínua',()=>{
+  assert.equal(clamp(-5),0);assert.equal(clamp(5),1);
+  assert.equal(ease(0),0);assert.equal(ease(.5),.5);assert.equal(ease(1),1);
+  assert.equal(segment(15,10,20),.5);assert.equal(mix(10,20,.5),15);
+});
+test('a ponta da caneta percorre distância real',()=>{
+  const points=[[0,0],[3,4],[3,14]];
+  assert.equal(pathLength(points),15);
+  assert.deepEqual(partialPath(points,0).at(-1),[0,0]);
+  assert.deepEqual(partialPath(points,.5).at(-1),[3,6.5]);
+  assert.deepEqual(partialPath(points,1).at(-1),[3,14]);
+});
+test('semente reproduz os mesmos efeitos',()=>{
+  const a=rng(25),b=rng(25);
+  for(let i=0;i<100;i++)assert.equal(a(),b());
+});
+
+test('zoom preserva a continuidade e centraliza a estrela',()=>{
+  const radius=310;
+  for (let i=0;i<=100;i++){
+    const t=i/100, {scale,offsetY}=starCamera(t,radius);
+    assert.ok(Math.abs(offsetY-242*scale+242*(1-t))<1e-9);
+    assert.ok(Math.abs(offsetY-242*scale)+39*scale<=360);
+  }
+  assert.deepEqual(starCamera(0,radius),{scale:1,offsetY:0});
+});

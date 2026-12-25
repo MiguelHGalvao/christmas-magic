@@ -1,0 +1,15 @@
+:root { color-scheme: dark; background: #081526; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+.experience { width: 100%; height: 100%; height: 100dvh; position: relative; isolation: isolate; }
+canvas { width: 100%; height: 100%; display: block; }
+.controls { position: absolute; z-index: 2; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 32px; background: rgba(9,19,29,.76); border: 1px solid rgba(255,255,255,.16); color: #f6e9cb; backdrop-filter: blur(15px); box-shadow: 0 4px 25px #0003; width: min(460px, calc(100% - 32px)); }
+button { appearance: none; border: 0; background: transparent; color: inherit; padding: 8px; height: 40px; width: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
+button svg { width: 23px; height: 23px; }
+button:hover { background: #ffffff18; }
+button:focus-visible, input:focus-visible { outline: 2px solid #ffe1a1; outline-offset: 2px; }
+input { accent-color: #f2cc77; flex: 1; min-width: 30px; cursor: pointer; }
+#time { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+noscript { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; text-align: center; }
+@media (max-width: 420px) { .controls { gap: 4px; padding: 5px 8px; } }

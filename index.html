@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081526">
+  <meta name="description" content="Uma pequena animação de Natal: do primeiro traço à celebração no céu.">
+  <title>Feliz Natal!</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23e8b957' d='M50 4 62 36 97 38 70 60 79 94 50 74 21 94 30 60 3 38 38 36Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main class="experience" aria-label="Animação de Natal">
+    <canvas id="film" aria-label="Uma mão desenha uma árvore de Natal. As luzes se acendem, a estrela se transforma em fogos e surge a mensagem Feliz Natal." role="img"></canvas>
+    <h1 class="sr-only">Feliz Natal!</h1>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+    <nav class="controls" aria-label="Controles da animação">
+      <button id="replay" aria-label="Reiniciar animação" title="Reiniciar (R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
+      </button>
+      <button id="toggle" aria-label="Pausar animação" title="Pausar (espaço)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path id="play-icon" d="M9 5v14M15 5v14"/></svg>
+      </button>
+      <input id="seek" type="range" min="0" max="39" step="0.05" value="0" aria-label="Progresso da animação">
+      <span id="time" aria-hidden="true">0:00</span>
+      <button id="fullscreen" aria-label="Tela cheia" title="Tela cheia">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+      </button>
+    </nav>
+    <noscript>Ative o JavaScript para assistir à animação. Feliz Natal!</noscript>
+  </main>
+</body>
+</html>
