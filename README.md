@@ -34,10 +34,10 @@ Chrome headless no Windows, DPR 1, sete amostras de 24 quadros por viewport, res
 
 | Viewport | 2 s | 11 s | 15 s | 20 s | 24 s | 28 s | 35 s |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1920 ? 1080 | 62 | 60 | 61 | 58 | 38 | 41 | 54 |
-| 1366 ? 768 | 61 | 60 | 39 | 53 | 48 | 62 | 61 |
-| 768 ? 1024 | 60 | 60 | 61 | 61 | 48 | 60 | 61 |
-| 390 ? 844 | 61 | 60 | 60 | 61 | 61 | 61 | 61 |
-| 360 ? 800 | 63 | 60 | 60 | 61 | 61 | 60 | 61 |
+| 1920 ? 1080 | 62 | 61 | 60 | 59 | 44 | 61 | 59 |
+| 1366 ? 768 | 61 | 60 | 60 | 61 | 61 | 60 | 61 |
+| 768 ? 1024 | 63 | 60 | 61 | 61 | 56 | 60 | 62 |
+| 390 ? 844 | 62 | 60 | 61 | 60 | 61 | 61 | 61 |
+| 360 ? 800 | 61 | 60 | 60 | 61 | 61 | 61 | 61 |
 
 A auditoria de produ??o em Chromium mostrou a composi??o procedural. O checkout cont?m as fotografias. A causa da diferen?a de entrega permanece sem confirma??o. Nas capturas da candidata, o relevo da estrela, a tipografia e a mesa s?o leg?veis. A anatomia ainda depende de uma ?nica pose de preens?o. O volume do pinheiro e as reflex?es dos ornamentos est?o incorporados ? fotografia. A fuma?a usa camadas de transpar?ncia. Falta valida??o em aparelhos f?sicos, Firefox e Safari, e perfil prolongado de mem?ria. A recomenda??o para produ??o ? reprova??o at? a revis?o desses pontos.

@@ -196,11 +196,11 @@ export function penState(t,photographic=false) {
 function photoHand(c,tip,alpha,w,tilt,img) {
   if(alpha<=0)return;
   const [sx,sy,sw,sh]=PHOTO.hand.crop,[nx,ny]=PHOTO.hand.nib;
-  const dw=Math.max(275,Math.min(w*.64,740)),dh=dw*sh/sw;
+  const dw=Math.max(275,w*.5+155),dh=dw*sh/sw;
   const ax=(nx-sx)*dw/sw,ay=(ny-sy)*dh/sh;
   c.save();c.translate(...tip);
   // Quando a caneta passa perto do topo, gira em torno da ponta para a mão não sair do quadro.
-  const rotation=tilt*.55+segment(-tip[1],45,265)*.6;
+  const rotation=tilt*.55+segment(-tip[1],45,265)*.32;
   c.rotate(rotation);c.globalAlpha=alpha;
   c.save();c.translate(dw*.40,-dh*.18);c.scale(1,.38);
   glow(c,0,0,dw*.47,'65,44,32',.20);c.restore();
@@ -572,7 +572,7 @@ export function render(c,width,height,t,assets=null) {
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   const dark=segment(time,10,12.55),zoom=segment(time,17,23);
   if(dark<1)paper(c,w,h,assets?.desk);
-  if(dark>0){c.save();c.globalAlpha=dark;night(c,w,h,time,assets,zoom);c.restore();}
+  if(dark>0){c.save();c.globalAlpha=dark;night(c,w,h,time,assets,zoom*(1-segment(time,24.8,34.5)));c.restore();}
   const camera=starCamera(zoom,Math.min(w,h)*.43);
   if(time<23){
     c.save();
