@@ -76,7 +76,12 @@ function glow(c,x,y,r,rgb,a=.6) {
   g.addColorStop(0,'rgba('+rgb+','+a+')');g.addColorStop(.18,'rgba('+rgb+','+a*.55+')');g.addColorStop(1,'rgba('+rgb+',0)');
   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
 }
-function paper(c,w,h) {
+function paper(c,w,h,img) {
+  if(img){
+    const scale=Math.max(w/img.width,h/img.height,670/img.height);
+    c.drawImage(img,-img.width*scale/2,-img.height*scale/2,img.width*scale,img.height*scale);
+    return;
+  }
   const g=c.createRadialGradient(-45,-90,35,0,0,Math.max(w,h)*.72);
   g.addColorStop(0,'#fff8e9');g.addColorStop(.65,'#f4e7d0');g.addColorStop(1,'#cbb291');
   c.fillStyle=g;c.fillRect(-w/2,-h/2,w,h);
@@ -182,7 +187,7 @@ export function penState(t,photographic=false) {
 function photoHand(c,tip,alpha,w,tilt,img) {
   if(alpha<=0)return;
   const [sx,sy,sw,sh]=PHOTO.hand.crop,[nx,ny]=PHOTO.hand.nib;
-  const dw=clamp(w*.45,235,390),dh=dw*sh/sw;
+  const dw=Math.max(275,Math.min(w*.64,740)),dh=dw*sh/sw;
   const ax=(nx-sx)*dw/sw,ay=(ny-sy)*dh/sh;
   c.save();c.translate(...tip);
   // Quando a caneta passa perto do topo, gira em torno da ponta para a mão não sair do quadro.
@@ -190,17 +195,14 @@ function photoHand(c,tip,alpha,w,tilt,img) {
   c.rotate(rotation);c.globalAlpha=alpha;
   c.save();c.translate(dw*.40,-dh*.18);c.scale(1,.38);
   glow(c,0,0,dw*.47,'65,44,32',.20);c.restore();
-  // Continua o veludo com faixas espelhadas da textura real; a orientação
-  // alternada mantém as pregas contínuas nas junções, sem listras de pixels.
-  const extension=Math.max(0,w/2-tip[0]-dw+150);
-  const fabric=180, stripWidth=dw*fabric/sw*2.6;
-  for(let x=0,i=0;x<extension;x+=stripWidth,i++){
-    c.save();c.translate(dw-ax+x-1.2,-ay);
-    if(i%2===0){c.translate(stripWidth+2.4,0);c.scale(-1,1);}
-    c.drawImage(img,sx+sw-fabric,sy,fabric,sh,0,0,stripWidth+2.4,dh);
-    c.restore();
+  // Preserve the photographic nib as a rigid body. The wrist bends behind the grip.
+  const bands=44;
+  for(let i=0;i<bands;i++){
+    const u=i/bands;
+    const wrist=segment(u,.32,.86);
+    const bend=wrist*(Math.sin(tip[1]*.015)*7+tilt*35);
+    c.drawImage(img,sx+sw*u,sy,sw/bands,sh,dw*u-ax,bend-ay,dw/bands+.35,dh);
   }
-  c.drawImage(img,sx,sy,sw,sh,-ax,-ay,dw,dh);
   c.restore();
 }
 function sketch(c,t,a,w,assets) {
@@ -208,7 +210,14 @@ function sketch(c,t,a,w,assets) {
   const photographic=Boolean(assets?.tree);
   for(const s of photographic?photoStrokes:strokes) {
     const p=clamp((t-s.from)/(s.to-s.from));
-    if(t>=s.from)line(c,partialPath(s.pts,p),'#3d453d',2);
+    if(t>=s.from){
+      const pts=partialPath(s.pts,p);
+      for(let i=1;i<pts.length;i++){
+        const [x,y]=pts[i], [px,py]=pts[i-1];
+        const pressure=.85+.52*Math.sin(i*.68)+.48*Math.abs(y-py)/(1+Math.hypot(x-px,y-py));
+        line(c,[pts[i-1],pts[i]],'#34352d',pressure);
+      }
+    }
   }
   if(t<10){
     const {tip,tilt}=penState(t,photographic);
@@ -288,20 +297,33 @@ function star(c,x,y,r,t,a=1,img=null) {
   }
   circle(c,x,y,r*.018,'#fff8df');c.restore();
 }
+const treeLamps=PHOTO.tree.lights.flatMap(p=>[p,...[1,2].map(i=>({
+  ...p,x:p.x+Math.sin(p.phase+i*2)*4,y:p.y+i*3,phase:p.phase+i,delay:p.delay+i*.09
+}))]);
 function photoTree(c,t,a,zoom,img) {
   if(a<=0)return;
   c.save();c.globalAlpha=a;
   const {crop:[sx,sy,sw,sh],width,height,garlands:paths,lights:bulbs}=PHOTO.tree;
   c.save();c.translate(6,247);c.scale(1,.17);glow(c,0,0,width*.52,'3,13,30',.5*(1-zoom*.72));c.restore();
-  c.drawImage(img,sx,sy,sw,sh,-width/2,-207,width,height);
+  const growth=segment(t,10,13.2);
+  for(let i=0;i<80;i++){
+    const u=i/80;
+    const emerged=segment(growth+u*.34,.32,.98);
+    if(!emerged)continue;
+    const sway=Math.sin(t*.78+u*5)*1.45*(1-u);
+    const spread=.77+.23*emerged;
+    c.drawImage(img,sx,sy+sh*u,sw,sh/80,sway-width*spread/2,-207+height*u,width*spread,height/80+.32);
+  }
+  c.save();c.translate(0,248);c.scale(1,.16);
+  glow(c,0,0,width*.6,'255,192,102',segment(t,12,16)*.27);c.restore();
   // Os fios são quase invisíveis, e os pontos foram amostrados somente sobre agulhas opacas.
   c.save();c.globalAlpha*=.25;for(const path of paths)line(c,path,'#273c22',.65);c.restore();
-  for(const p of bulbs){
+  for(const p of treeLamps){
     const wave=(p.y+140)/300;
     const on=segment(t,11.1+wave*.8+p.delay,11.8+wave*.8+p.delay);
     const intensity=on*(.25+.75*Math.pow(.5+.5*Math.sin(t*1.6+p.phase),1.5));
     if(intensity<=0)continue;
-    const col=rgb[p.color];
+    const col=['255,198,112','255,223,158','255,170,86','255,234,192','255,209,146','255,188,106'][p.color];
     c.save();c.globalCompositeOperation='lighter';
     // Difusão decorativa e reflexo local sobre as agulhas, seguido de núcleo luminoso.
     glow(c,p.x,p.y,14,col,intensity*.28);glow(c,p.x,p.y,5,col,intensity*.68);
@@ -364,7 +386,7 @@ function tree(c,t,a,w,h,zoom,assets) {
   c.restore();
 }
 // Partículas determinadas pela semente: buscar qualquer instante dá o mesmo efeito.
-const fireworkPalette=['255,206,111','255,116,132','125,193,255','125,237,202','226,162,255','255,232,184'];
+const fireworkPalette=['255,206,111','255,177,89','255,227,173','240,186,117','255,209,142','255,239,201'];
 function makeBurst(time,x,y,color,speed,count,shape='sphere') {
   const particles=Array.from({length:count},(_,i)=>{
     const angle=TAU*i/count+(random()-.5)*.30;
@@ -383,8 +405,8 @@ const bursts=[
  makeBurst(30.30,-.24,-.25,2,175,168),makeBurst(30.84,.24,-.23,1,175,168),
  makeBurst(31.32,0,-.01,0,206,236,'double'),makeBurst(31.65,-.35,.03,3,125,92),makeBurst(31.82,.35,.04,4,125,92)
 ];
-const morph=Array.from({length:340},(_,i)=>{
-  const edge=Math.floor(i/34)%10, b=starPoints(0,0,1);
+const morph=Array.from({length:2000},(_,i)=>{
+  const edge=i%10, b=starPoints(0,0,1);
   const f=random(), radial=Math.sqrt(random()),x=mix(b[edge][0],b[(edge+1)%10][0],f)*radial,y=mix(b[edge][1],b[(edge+1)%10][1],f)*radial;
   return {a:Math.atan2(y,x)+(random()-.5)*.9,v:50+random()*175,x,y,r:.7+random()*2.3,life:1.4+random()*1.2};
 });
@@ -398,6 +420,10 @@ function fireworks(c,t,w,h) {
       glow(c,x,sy,10,color,.65);circle(c,x,sy,1.8,'#fff4ce');
     }
     if(age<0||age>3.9)continue;
+    if(age<.8){
+      c.save();c.translate(x*.7,h*.42);c.scale(1,.13);
+      glow(c,0,0,w*.35,color,.16*(1-age/.8));c.restore();
+    }
     if(age<.7)glow(c,x,y,38+age*135,color,(1-age/.7)*.35);
     if(age>.15){
       const opacity=segment(age,.15,.65)*(1-segment(age,1.1,3.7));
@@ -411,7 +437,7 @@ function fireworks(c,t,w,h) {
       if(age>p.life)continue;
       const drag=b.shape==='willow'?.75:.95,gravity=b.shape==='willow'?47:27;
       const pos=s=>{ const d=p.v*spread*(1-Math.exp(-drag*s))/drag;return [x+Math.cos(p.angle)*d+p.drift*s*s*.36,y+Math.sin(p.angle)*d+gravity*s*s];};
-      const a=pos(age),old=pos(Math.max(0,age-.2)),mid=pos(Math.max(0,age-.09)),alpha=Math.pow(1-age/p.life,.6)*(.72+.28*Math.sin(age*17+p.phase)**2)*(1-segment(t,32.7,33));
+      const a=pos(age),old=pos(Math.max(0,age-.2)),mid=pos(Math.max(0,age-.09)),alpha=Math.pow(1-age/p.life,.6)*(.72+.28*Math.sin(age*17+p.phase)**2)*(1-segment(t,33.4,35.2));
       c.save();c.globalCompositeOperation='lighter';
       const tail=pos(Math.max(0,age-(b.shape==='willow'?.48:.28)));
       line(c,[tail,old],'rgba('+color+','+alpha*.14+')',p.r*.6);
@@ -443,8 +469,26 @@ function transform(c,t,r,assets) {
     if(p.r>1.8)glow(c,x,y,9,'255,188,76',fl*.4);
   }
 }
+let letterParticles;
+function glyphDust(){
+  if(letterParticles)return letterParticles;
+  const layer=document.createElement('canvas');
+  layer.width=720;layer.height=200;
+  const ctx=layer.getContext('2d');
+  ctx.font='112px ChristmasScript, Georgia, serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('Feliz Natal!',360,100);
+  const pixels=ctx.getImageData(0,0,720,200).data;
+  const noise=rng(725);
+  letterParticles=[];
+  for(let y=2;y<200;y+=3)for(let x=2;x<720;x+=3){
+    if(pixels[(y*720+x)*4+3]<80)continue;
+    letterParticles.push({x:(x-360)/112,y:(y-100)/112,startX:noise()-.5,startY:noise()*.8-.55,delay:x/720+noise()*.38});
+  }
+  return letterParticles;
+}
 function greeting(c,t,w,h) {
-  const a=segment(t,33,36.2);
+  const a=segment(t,32.8,37.2);
   if(a<=0)return;
   c.save();c.globalAlpha=a;
   const size=Math.min(112,w*.15), y=-4+(1-a)*13;
@@ -457,7 +501,14 @@ function greeting(c,t,w,h) {
     if(r>1.8)glow(c,xx,yy,7,'255,197,91',light*.29);
   }
   c.textAlign='center';c.textBaseline='middle';
-  c.font='italic '+size+'px Georgia, "Times New Roman", serif';
+  c.font=size+'px ChristmasScript, Georgia, serif';
+  const targets=glyphDust();
+  for(const p of targets){
+    const q=segment(t,32.4+p.delay,35.9+p.delay);
+    const x=mix(p.startX*w,p.x*size,q), yy=mix(p.startY*h,p.y*size,q);
+    circle(c,x,yy+y,.8+p.delay,'rgba(255,219,145,'+((1-q)*.83)+')');
+  }
+  c.globalAlpha=segment(t,35.5,37.5);
   const g=c.createLinearGradient(0,y-size*.5,0,y+size*.6);g.addColorStop(0,'#fff7dc');g.addColorStop(.48,'#fff1b2');g.addColorStop(1,'#c98b39');
   c.shadowColor='#e9b65d88';c.shadowBlur=18;c.fillStyle=g;
   c.fillText('Feliz Natal!',0,y,w*.89);
@@ -476,12 +527,12 @@ export function render(c,width,height,t,assets=null) {
   c.setTransform(scale,0,0,scale,width/2,height/2);
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   const dark=segment(time,10,12.55),zoom=segment(time,17,23);
-  if(dark<1)paper(c,w,h);
+  if(dark<1)paper(c,w,h,assets?.desk);
   if(dark>0){c.save();c.globalAlpha=dark;night(c,w,h,time,assets,zoom);c.restore();}
   const camera=starCamera(zoom,Math.min(w,h)*.43);
   if(time<23){
     c.save();
-    c.translate(0,camera.offsetY);c.scale(camera.scale,camera.scale);
+    c.translate(16*Math.sin(Math.PI*zoom),camera.offsetY);c.scale(camera.scale,camera.scale);
     const treeAlpha=segment(time,10,12.6);
     sketch(c,time,1-treeAlpha,w,assets);
     tree(c,time,treeAlpha*(1-segment(time,21.1,23)),w,h,zoom,assets);

@@ -57,8 +57,17 @@ new ResizeObserver(resize).observe(canvas);
 resize();updateButton();
 for(const control of [replay,toggle,seek,fullscreen])control.disabled=true;
 const loader=document.querySelector('#loading');
-loadAssets().then(loaded=>{
+Promise.all([loadAssets(),document.fonts.load('112px ChristmasScript').catch(()=>[])]).then(([loaded])=>{
   assets=loaded;ready=true;playing=!reduced.matches;elapsed=reduced.matches?DURATION:0;last=null;
   loader.hidden=true;for(const control of [replay,toggle,seek,fullscreen])control.disabled=false;
   resize();updateButton();if(playing&&!document.hidden)frameId=requestAnimationFrame(tick);
 });
+
+let hideTimer;
+function revealControls(){
+  document.body.classList.remove('immersive');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>document.body.classList.add('immersive'),2400);
+}
+for(const event of ['pointermove','pointerdown','keydown'])document.addEventListener(event,revealControls,{passive:true});
+revealControls();
