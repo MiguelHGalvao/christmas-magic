@@ -6,9 +6,10 @@ const replay=document.querySelector('#replay'),toggle=document.querySelector('#t
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let assets=null,ready=false;
 let elapsed=reduced.matches?DURATION:0,playing=!reduced.matches,last=null,announced=false,frameId=0;
+let quality=1,slowFrames=0;
 seek.max=DURATION;
 function resize(){
-  const ratio=Math.min(devicePixelRatio||1,2), rect=canvas.getBoundingClientRect();
+  const ratio=quality*Math.min(devicePixelRatio||1,1.75), rect=canvas.getBoundingClientRect();
   canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));
   paint();
 }
@@ -30,6 +31,10 @@ function tick(now){
   frameId=0;
   if(!ready||!playing)return;
   if(last!==null)elapsed=clamp(elapsed+(now-last)/1000,0,DURATION);
+  if(last!==null){
+    slowFrames=now-last>29?slowFrames+1:Math.max(0,slowFrames-1);
+    if(slowFrames>12 && quality>.65){quality=Math.max(.65,quality-.15);slowFrames=0;resize();}
+  }
   last=now;paint();
   if(elapsed>=DURATION){playing=false;last=null;updateButton();}
   else frameId=requestAnimationFrame(tick);
@@ -57,8 +62,17 @@ new ResizeObserver(resize).observe(canvas);
 resize();updateButton();
 for(const control of [replay,toggle,seek,fullscreen])control.disabled=true;
 const loader=document.querySelector('#loading');
-loadAssets().then(loaded=>{
+Promise.all([loadAssets(),document.fonts.load('112px ChristmasScript').catch(()=>[])]).then(([loaded])=>{
   assets=loaded;ready=true;playing=!reduced.matches;elapsed=reduced.matches?DURATION:0;last=null;
   loader.hidden=true;for(const control of [replay,toggle,seek,fullscreen])control.disabled=false;
   resize();updateButton();if(playing&&!document.hidden)frameId=requestAnimationFrame(tick);
 });
+
+let hideTimer;
+function revealControls(){
+  document.body.classList.remove('immersive');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>document.body.classList.add('immersive'),2400);
+}
+for(const event of ['pointermove','pointerdown','keydown'])document.addEventListener(event,revealControls,{passive:true});
+revealControls();
