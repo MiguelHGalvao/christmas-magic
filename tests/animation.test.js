@@ -61,3 +61,10 @@ test('a caneta acompanha o contorno da árvore e os cinco fios na versão fotore
   for(let t=0;t<=10;t+=.02)assert.ok(penState(t,true).tip.every(Number.isFinite));
   assert.ok(PHOTO.tree.lights.length>=75);
 });
+
+test('o relevo da estrela apresenta paralaxe durante a orbita',async()=>{
+  const {projectFacet}=await import('../src/animation.js');
+  assert.deepEqual(projectFacet(1,0,0,0),[1,0]);
+  assert.deepEqual(projectFacet(0,0,.36,0),[0,0]);
+  assert.ok(projectFacet(0,0,.36,.3)[0]>0);
+});
